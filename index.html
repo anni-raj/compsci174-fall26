@@ -52,6 +52,62 @@
       color: var(--muted);
     }
 
+    /* INTERACTIVE BUTTON BASE */
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.25s ease,
+        background-color 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        letter-spacing 0.2s ease;
+    }
+
+    button:not(:disabled):hover {
+      transform: translateY(-2px);
+    }
+
+    button:not(:disabled):active {
+      transform: translateY(1px) scale(0.96);
+      transition-duration: 0.08s;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    /* CLICK RIPPLE ANIMATION */
+
+    .btn-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.22;
+      transform: scale(0);
+      animation: ripple-expand 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes ripple-expand {
+      to {
+        transform: scale(3.5);
+        opacity: 0;
+      }
+    }
+
     /* NAVIGATION */
 
     nav {
@@ -60,6 +116,9 @@
       gap: .75rem;
       padding: 1rem;
       margin-bottom: 1rem;
+      border-bottom: 1px solid #9b4c68;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.25rem;
     }
 
     nav button {
@@ -71,9 +130,19 @@
       font-size: .95rem;
     }
 
+    nav button:not(.active):not(:disabled):hover {
+      box-shadow: 0 4px 12px rgba(227, 108, 145, 0.25);
+      letter-spacing: 0.015em;
+    }
+
     nav button.active {
       background: var(--accent);
       color: white;
+      box-shadow: 0 4px 14px rgba(227, 108, 145, 0.38);
+    }
+
+    nav button.active:not(:disabled):hover {
+      box-shadow: 0 6px 18px rgba(227, 108, 145, 0.48);
     }
 
     /* PAGE LAYOUT */
@@ -92,6 +161,7 @@
       font-family: var(--title-font);
       font-size: 1.8rem;
       margin: 0 0 1.25rem;
+      text-align: center;
     }
 
     /* ADD POST PAGE */
@@ -136,11 +206,6 @@
       resize: vertical;
     }
 
-    button {
-      font: inherit;
-      cursor: pointer;
-    }
-
     form button {
       margin-top: 1.2rem;
       width: 100%;
@@ -150,11 +215,34 @@
       border-radius: 999px;
       padding: .7rem 1rem;
       font-weight: 600;
+      box-shadow: 0 3px 10px rgba(227, 108, 145, 0.3);
     }
 
-    button:disabled {
-      opacity: .5;
-      cursor: wait;
+    /* Shimmer sweep on submit button */
+    form button::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255, 255, 255, 0.35),
+        transparent
+      );
+      transition: left 0.55s ease;
+      pointer-events: none;
+    }
+
+    form button:not(:disabled):hover {
+      box-shadow: 0 6px 20px rgba(227, 108, 145, 0.48);
+      letter-spacing: 0.02em;
+    }
+
+    form button:not(:disabled):hover::after {
+      left: 140%;
     }
 
     #status {
@@ -184,6 +272,9 @@
       display: flex;
       flex-direction: column;
       gap: .5rem;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      min-width: 0;
     }
 
     .post .kind {
@@ -207,6 +298,8 @@
     .post .body {
       margin: 0;
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .post img {
@@ -216,7 +309,9 @@
 
     .post a {
       color: var(--accent);
-      word-break: break-all;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: normal;
     }
 
     .post footer {
@@ -239,6 +334,55 @@
       white-space: nowrap;
     }
 
+    .like:not(:disabled):hover {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(227, 108, 145, 0.35);
+      transform: translateY(-2px) scale(1.05);
+    }
+
+    .like:not(:disabled):active {
+      transform: scale(0.9);
+    }
+
+    .like.popping {
+      animation: like-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes like-pop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.25) rotate(-5deg); }
+      70% { transform: scale(0.95) rotate(3deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* FLOATING MINI HEARTS */
+
+    .floating-heart {
+      position: fixed;
+      color: var(--accent);
+      font-size: 1rem;
+      pointer-events: none;
+      z-index: 9999;
+      animation: float-heart 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes float-heart {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.6);
+      }
+      50% {
+        opacity: 0.95;
+        transform: translate(var(--dx), -28px) scale(1.25);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(var(--dx) * 1.4), -55px) scale(0.85);
+      }
+    }
+
     .empty {
       color: var(--muted);
       text-align: center;
@@ -258,35 +402,6 @@
         padding: .55rem 1rem;
       }
     }
-.post {
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  min-width: 0;
-}
-
-.post a {
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  white-space: normal;
-}
-
-.post .body {
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-/* Center the Class Wall heading */
-.page-heading {
-  text-align: center;
-}
-
-/* Add divider between navigation and heading */
-nav {
-  border-bottom: 1px solid #9b4c68;
-  margin-bottom: 1.5rem;
-  padding-bottom: 1.25rem;
-}
-    
   </style>
 </head>
 
@@ -390,6 +505,44 @@ nav {
     const wallNav = document.getElementById("wall-nav");
     const addNav = document.getElementById("add-nav");
 
+    // ---------- BUTTON INTERACTIVITY (RIPPLES & FLOATING HEARTS) ----------
+
+    document.addEventListener("pointerdown", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || btn.disabled) return;
+
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const ripple = document.createElement("span");
+      ripple.className = "btn-ripple";
+      ripple.style.width = ripple.style.height = `${size}px`;
+      ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+      ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+
+      btn.appendChild(ripple);
+      ripple.addEventListener("animationend", () => ripple.remove());
+    });
+
+    function spawnFloatingHearts(btn) {
+      const rect = btn.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 4; i++) {
+        const heart = document.createElement("span");
+        heart.className = "floating-heart";
+        heart.textContent = "♥";
+        const dx = (Math.random() - 0.5) * 44;
+        heart.style.setProperty("--dx", `${dx}px`);
+        heart.style.left = `${centerX - 6 + (Math.random() - 0.5) * 16}px`;
+        heart.style.top = `${centerY - 8}px`;
+        heart.style.animationDelay = `${i * 0.06}s`;
+
+        document.body.appendChild(heart);
+        heart.addEventListener("animationend", () => heart.remove());
+      }
+    }
+
     // ---------- NAVIGATION ----------
 
     function showPage(page) {
@@ -486,6 +639,7 @@ nav {
 
       const likeBtn = document.createElement("button");
       likeBtn.className = "like";
+      likeBtn.dataset.postId = post.id;
       likeBtn.textContent = `♥ ${post.likes}`;
       likeBtn.addEventListener("click", () => likePost(post.id, likeBtn));
 
@@ -497,7 +651,7 @@ nav {
 
     // ---------- DRAW THE WALL ----------
 
-    function drawWall() {
+    function drawWall(poppedId = null) {
       const sorted = [...posts.values()].sort(
         (a, b) => new Date(b.created_at) - new Date(a.created_at)
       );
@@ -513,7 +667,12 @@ nav {
       }
 
       for (const post of sorted) {
-        wall.append(renderPost(post));
+        const card = renderPost(post);
+        if (poppedId && post.id === poppedId) {
+          const btn = card.querySelector(".like");
+          if (btn) btn.classList.add("popping");
+        }
+        wall.append(card);
       }
     }
 
@@ -548,6 +707,7 @@ nav {
     // ---------- LIKE POSTS ----------
 
     async function likePost(id, btn) {
+      spawnFloatingHearts(btn);
       btn.disabled = true;
 
       const { data, error } = await db.rpc("like_post", {
@@ -565,7 +725,7 @@ nav {
 
       if (post) {
         post.likes = data;
-        drawWall();
+        drawWall(id);
       }
     }
 
